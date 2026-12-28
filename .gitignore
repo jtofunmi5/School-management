@@ -1,5 +1,13 @@
-node_modules
-# Keep environment variables out of version control
-.env
+# dependencies
+node_modules/
 
-/generated/prisma
+# environment variables
+.env*
+
+# generated Prisma client
+/src/generated/prisma/
+/school-management/src/generated/prisma/
+
+# logs / temp files
+seed-error.txt
+*.log

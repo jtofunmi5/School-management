@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import StyledComponentsRegistry from "@/components/StyledComponentsRegistry";
@@ -25,7 +26,9 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <StyledComponentsRegistry>{children}</StyledComponentsRegistry>
+        <ClerkProvider>
+          <StyledComponentsRegistry>{children}</StyledComponentsRegistry>
+        </ClerkProvider>
       </body>
     </html>
   );
