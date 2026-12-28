@@ -1,15 +1,15 @@
-import Link from 'next/link';
-import React from 'react'
+import Link from "next/link";
+import React from "react";
+import { auth } from "@clerk/nextjs/server";
+import { SignOutButton } from "@clerk/nextjs";
 import { IoHomeSharp } from "react-icons/io5";
 import { FaChalkboardTeacher, FaPoll, FaUserCheck } from "react-icons/fa";
-import { PiStudentBold } from 'react-icons/pi';
-import { RiParentFill } from 'react-icons/ri';
-import { MdMessage, MdOutlineAssignmentInd, MdOutlineSubject } from 'react-icons/md';
-import { SiGoogleclassroom } from 'react-icons/si';
-import { BookOpen, Calendar, Calendar1, CircleUser, FileSearchCorner, LogOut, Settings } from 'lucide-react';
-import { TfiAnnouncement } from 'react-icons/tfi';
-import { role } from '@/lib/data';
-
+import { PiStudentBold } from "react-icons/pi";
+import { RiParentFill } from "react-icons/ri";
+import { MdMessage, MdOutlineAssignmentInd, MdOutlineSubject } from "react-icons/md";
+import { SiGoogleclassroom } from "react-icons/si";
+import { BookOpen, Calendar1, CircleUser, FileSearchCorner, LogOut, Settings } from "lucide-react";
+import { TfiAnnouncement } from "react-icons/tfi";
 
 const menuItems = [
   {
@@ -24,79 +24,79 @@ const menuItems = [
       {
         icon: <FaChalkboardTeacher />,
         label: "Teachers",
-        href: "/teacher",
+        href: "/list/teachers",
         visible: ["admin", "teacher"],
       },
       {
         icon: <PiStudentBold />,
-        label: "Student",
-        href: "/student",
-        visible: ["admin", "student"],
+        label: "Students",
+        href: "/list/students",
+        visible: ["admin", "teacher"],
       },
       {
         icon: <RiParentFill />,
-        label: "Parent",
-        href: "/parent",
-        visible: ["admin", "parent"],
+        label: "Parents",
+        href: "/list/parent",
+        visible: ["admin", "teacher"],
       },
       {
         icon: <MdOutlineSubject />,
-        label: "Subject",
-        href: "/subject",
+        label: "Subjects",
+        href: "/list/subjects",
         visible: ["admin"],
       },
       {
         icon: <SiGoogleclassroom />,
         label: "Classes",
-        href: "/class",
+        href: "/list/classes",
         visible: ["admin", "teacher"],
       },
       {
         icon: <BookOpen />,
         label: "Lessons",
-        href: "/lesson",
+        href: "/list/lessons",
         visible: ["admin", "teacher"],
       },
       {
         icon: <FileSearchCorner />,
         label: "Exams",
-        href: "/exam",
+        href: "/list/exams",
         visible: ["admin", "teacher", "student", "parent"],
       },
       {
         icon: <MdOutlineAssignmentInd />,
         label: "Assignments",
-        href: "/assignment",
+        href: "/list/assignments",
         visible: ["admin", "teacher", "student", "parent"],
       },
       {
         icon: <FaPoll />,
         label: "Results",
-        href: "/result",
+        href: "/list/results",
         visible: ["admin", "teacher", "student", "parent"],
       },
       {
         icon: <FaUserCheck />,
         label: "Attendance",
-        href: "/attendance",
+        href: "/list/attendance",
         visible: ["admin", "teacher", "student", "parent"],
       },
       {
         icon: <Calendar1 />,
         label: "Events",
-        href: "/event",
+        href: "/list/events",
         visible: ["admin", "teacher", "student", "parent"],
       },
       {
         icon: <MdMessage />,
         label: "Messages",
-        href: "/message",
+        href: "/list/messages",
         visible: ["admin", "teacher", "student", "parent"],
       },
       {
         icon: <TfiAnnouncement />,
         label: "Announcements",
-        href: "/announcement",
+        href: "/list/announcements",
         visible: ["admin", "teacher", "student", "parent"],
       },
     ],
@@ -119,42 +119,59 @@ const menuItems = [
       {
         icon: <LogOut />,
         label: "Logout",
-        href: "/logout",
+        action: "signOut",
         visible: ["admin", "teacher", "student", "parent"],
       },
     ],
   },
 ];
 
+const Menu = async () => {
+  const { sessionClaims } = await auth();
+  const role = sessionClaims?.metadata?.role;
 
-const Menu = () => {
   return (
     <div className="mt-4 text-sm">
-      {menuItems.map((i) => (
-        <div className="flex flex-col gap-2 mt-4"  key={i.title}>
-          
+      {menuItems.map((section) => (
+        <div className="flex flex-col gap-2 mt-4" key={section.title}>
           <span className="hidden lg:block text-gray-400 font-medium px-2">
-            {i.title}
+            {section.title}
           </span>
 
-        
-          {i.items.map((item) => {
-            if(item.visible.includes(role)) {
-              return (
-            <Link
-              href={item.href}
-              key={item.label}
-              className="flex items-center justify-center lg:justify-start gap-4 text-gray-500 py-1.5 md:px-2 rounded-md hover:bg-lamaSkyLight"
-            >
-              <span> {item.icon} </span>
-              <span className="hidden m-0 lg:block ">{item.label}</span>
-            </Link>
-          )
+          {section.items.map((item) => {
+            if (!role || !item.visible.includes(role)) {
+              return null;
             }
+
+            if (item.action === "signOut") {
+              return (
+                <SignOutButton key={item.label} redirectUrl="/sign-in">
+                  <button
+                    type="button"
+                    className="flex items-center justify-center lg:justify-start gap-4 text-gray-500 py-1.5 md:px-2 rounded-md hover:bg-lamaSkyLight cursor-pointer w-full"
+                  >
+                    <span>{item.icon}</span>
+                    <span className="hidden m-0 lg:block">{item.label}</span>
+                  </button>
+                </SignOutButton>
+              );
+            }
+
+            return (
+              <Link
+                href={item.href}
+                key={item.label}
+                className="flex items-center justify-center lg:justify-start gap-4 text-gray-500 py-1.5 md:px-2 rounded-md hover:bg-lamaSkyLight"
+              >
+                <span>{item.icon}</span>
+                <span className="hidden m-0 lg:block">{item.label}</span>
+              </Link>
+            );
           })}
         </div>
       ))}
     </div>
   );
 };
+
 export default Menu;
