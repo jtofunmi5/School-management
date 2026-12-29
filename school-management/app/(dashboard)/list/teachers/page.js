@@ -1,6 +1,6 @@
 import Searchbar from "@/components/ui/searchbar";
-import { FaSortAmountDownAlt } from "react-icons/fa";
-import { MdOutlineSettingsInputComposite } from "react-icons/md";
+import FilterButton from "@/components/FilterButton";
+import SortButton from "@/components/SortButton";
 import TeachersTableClient from "@/components/TeachersTableClient";
 import FormModal from "@/components/FormModal";
 import prisma from "@/lib/prisma";
@@ -16,6 +16,7 @@ const TeachersListPage = async ({ searchParams }) => {
   const p = page ? parseInt(page, 10) : 1;
 
   const query = {};
+  let orderBy = { name: "asc" };
 
   for (const [key, value] of Object.entries(queryParams)) {
     if (value !== undefined && value !== "") {
@@ -28,7 +29,15 @@ const TeachersListPage = async ({ searchParams }) => {
           };
           break;
         case "search":
-          query.name = { contains: value, mode: "insensitive" };
+          query.OR = [
+            { name: { contains: value, mode: "insensitive" } },
+            { surname: { contains: value, mode: "insensitive" } },
+            { username: { contains: value, mode: "insensitive" } },
+            { email: { contains: value, mode: "insensitive" } },
+          ];
+          break;
+        case "sort":
+          orderBy = { name: value === "desc" ? "desc" : "asc" };
           break;
         default:
           break;
@@ -36,17 +45,22 @@ const TeachersListPage = async ({ searchParams }) => {
     }
   }
 
-  const [data, count] = await prisma.$transaction([
+  const [data, count, classOptions] = await prisma.$transaction([
     prisma.teacher.findMany({
       where: query,
       include: {
         subjects: true,
         classes: true,
       },
+      orderBy,
       take: ITEM_PER_PAGE,
       skip: ITEM_PER_PAGE * (p - 1),
     }),
     prisma.teacher.count({ where: query }),
+    prisma.class.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
   ]);
 
   return (
@@ -60,22 +74,16 @@ const TeachersListPage = async ({ searchParams }) => {
           </div>
 
           <div className="relative flex items-center gap-4 self-end">
-            <button
-              type="button"
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-amber-300 cursor-pointer"
-              title="Filter by subject"
-            >
-              <MdOutlineSettingsInputComposite className="text-base" />
-            </button>
-
-            <button
-              type="button"
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-amber-300 cursor-pointer"
-              title="Sort teachers"
-            >
-              <FaSortAmountDownAlt className="text-sm" />
-            </button>
-
+            <FilterButton
+              paramName="classId"
+              allLabel="All Classes"
+              title="Filter by class"
+              options={classOptions.map((c) => ({
+                value: c.id,
+                label: c.name,
+              }))}
+            />
+            <SortButton defaultSort="asc" />
             {role === "admin" && <FormModal table="teacher" type="create" />}
           </div>
         </div>

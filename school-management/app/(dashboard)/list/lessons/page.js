@@ -1,6 +1,6 @@
 import Searchbar from "@/components/ui/searchbar";
-import { FaSortAmountDownAlt } from "react-icons/fa";
-import { MdOutlineSettingsInputComposite } from "react-icons/md";
+import FilterButton from "@/components/FilterButton";
+import SortButton from "@/components/SortButton";
 import LessonsTableClient from "@/components/LessonsTableClient";
 import FormModal from "@/components/FormModal";
 import prisma from "@/lib/prisma";
@@ -51,7 +51,7 @@ const LessonsListPage = async ({ searchParams }) => {
     }
   }
 
-  const [data, count] = await prisma.$transaction([
+  const [data, count, classOptions] = await prisma.$transaction([
     prisma.lesson.findMany({
       where: query,
       include: {
@@ -64,6 +64,10 @@ const LessonsListPage = async ({ searchParams }) => {
       skip: ITEM_PER_PAGE * (p - 1),
     }),
     prisma.lesson.count({ where: query }),
+    prisma.class.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
   ]);
 
   return (
@@ -79,22 +83,16 @@ const LessonsListPage = async ({ searchParams }) => {
           </div>
 
           <div className="relative flex items-center gap-3 self-end md:self-auto shrink-0">
-            <button
-              type="button"
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-amber-300 cursor-pointer shrink-0"
-              title="Filter by subject"
-            >
-              <MdOutlineSettingsInputComposite className="text-base" />
-            </button>
-
-            <button
-              type="button"
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-amber-300 cursor-pointer shrink-0"
-              title="Sort lessons"
-            >
-              <FaSortAmountDownAlt className="text-sm" />
-            </button>
-
+            <FilterButton
+              paramName="classId"
+              allLabel="All Classes"
+              title="Filter by class"
+              options={classOptions.map((c) => ({
+                value: c.id,
+                label: c.name,
+              }))}
+            />
+            <SortButton defaultSort="asc" />
             {role === "admin" && <FormModal table="lesson" type="create" />}
           </div>
         </div>

@@ -1,6 +1,6 @@
 import Searchbar from "@/components/ui/searchbar";
-import { FaSortAmountDownAlt } from "react-icons/fa";
-import { MdOutlineSettingsInputComposite } from "react-icons/md";
+import FilterButton from "@/components/FilterButton";
+import SortButton from "@/components/SortButton";
 import ResultsTableClient from "@/components/ResultsTableClient";
 import FormModal from "@/components/FormModal";
 import prisma from "@/lib/prisma";
@@ -23,6 +23,13 @@ const ResultsListPage = async ({ searchParams }) => {
       switch (key) {
         case "studentId":
           query.studentId = value;
+          break;
+        case "type":
+          if (value === "exam") {
+            query.examId = { not: null };
+          } else if (value === "assignment") {
+            query.assignmentId = { not: null };
+          }
           break;
         case "search":
           query.OR = [
@@ -114,22 +121,16 @@ const ResultsListPage = async ({ searchParams }) => {
           </div>
 
           <div className="relative flex items-center gap-4 self-end">
-            <button
-              type="button"
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-amber-300 cursor-pointer"
-              title="Filter results"
-            >
-              <MdOutlineSettingsInputComposite className="text-base" />
-            </button>
-
-            <button
-              type="button"
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-amber-300 cursor-pointer"
-              title="Sort results"
-            >
-              <FaSortAmountDownAlt className="text-sm" />
-            </button>
-
+            <FilterButton
+              paramName="type"
+              allLabel="All Types"
+              title="Filter by type"
+              options={[
+                { value: "exam", label: "Exam" },
+                { value: "assignment", label: "Assignment" },
+              ]}
+            />
+            <SortButton defaultSort="asc" />
             {(role === "admin" || role === "teacher") && (
               <FormModal table="result" type="create" />
             )}

@@ -1,6 +1,5 @@
 import Searchbar from "@/components/ui/searchbar";
-import { FaSortAmountDownAlt } from "react-icons/fa";
-import { MdOutlineSettingsInputComposite } from "react-icons/md";
+import SortButton from "@/components/SortButton";
 import SubjectsTableClient from "@/components/SubjectsTableClient";
 import FormModal from "@/components/FormModal";
 import prisma from "@/lib/prisma";
@@ -69,22 +68,7 @@ const SubjectsListPage = async ({ searchParams }) => {
           </div>
 
           <div className="relative flex items-center gap-4 self-end">
-            <button
-              type="button"
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-amber-300 cursor-pointer"
-              title="Filter by teacher"
-            >
-              <MdOutlineSettingsInputComposite className="text-base" />
-            </button>
-
-            <button
-              type="button"
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-amber-300 cursor-pointer"
-              title="Sort subjects"
-            >
-              <FaSortAmountDownAlt className="text-sm" />
-            </button>
-
+            <SortButton defaultSort="asc" />
             {role === "admin" && <FormModal table="subject" type="create" />}
           </div>
         </div>
