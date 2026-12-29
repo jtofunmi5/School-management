@@ -6,8 +6,10 @@ import { auth } from "@clerk/nextjs/server";
 import prisma from "./prisma";
 import {
   announcementSchema,
+  assignmentSchema,
   classSchema,
   eventSchema,
+  examSchema,
   parentSchema,
   studentSchema,
   subjectSchema,
@@ -18,6 +20,12 @@ async function requireAdmin() {
   const { sessionClaims } = await auth();
   const role = sessionClaims?.metadata?.role;
   return role === "admin";
+}
+
+async function requireAdminOrTeacher() {
+  const { sessionClaims } = await auth();
+  const role = sessionClaims?.metadata?.role;
+  return role === "admin" || role === "teacher";
 }
 
 function getErrorMessage(error, fallback) {
@@ -885,6 +893,214 @@ export async function deleteAnnouncement(id) {
     return {
       success: false,
       message: getErrorMessage(error, "Failed to delete announcement."),
+    };
+  }
+}
+
+export async function createExam(data) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can create exams.",
+      };
+    }
+
+    const parsed = examSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid exam data.",
+      };
+    }
+
+    const { title, startTime, endTime, lessonId } = parsed.data;
+
+    await prisma.exam.create({
+      data: { title, startTime, endTime, lessonId },
+    });
+
+    revalidatePath("/list/exams");
+    return { success: true, message: "Exam created successfully." };
+  } catch (error) {
+    console.error("createExam error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to create exam."),
+    };
+  }
+}
+
+export async function updateExam(data) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can update exams.",
+      };
+    }
+
+    const parsed = examSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid exam data.",
+      };
+    }
+
+    const { id, title, startTime, endTime, lessonId } = parsed.data;
+    if (!id) {
+      return { success: false, message: "Missing exam ID." };
+    }
+
+    await prisma.exam.update({
+      where: { id },
+      data: { title, startTime, endTime, lessonId },
+    });
+
+    revalidatePath("/list/exams");
+    return { success: true, message: "Exam updated successfully." };
+  } catch (error) {
+    console.error("updateExam error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to update exam."),
+    };
+  }
+}
+
+export async function deleteExam(id) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can delete exams.",
+      };
+    }
+
+    const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      return { success: false, message: "Invalid exam ID." };
+    }
+
+    await prisma.exam.delete({
+      where: { id: numericId },
+    });
+
+    revalidatePath("/list/exams");
+    return { success: true, message: "Exam deleted successfully." };
+  } catch (error) {
+    console.error("deleteExam error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(
+        error,
+        "Failed to delete exam. Make sure it has no linked results."
+      ),
+    };
+  }
+}
+
+export async function createAssignment(data) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can create assignments.",
+      };
+    }
+
+    const parsed = assignmentSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid assignment data.",
+      };
+    }
+
+    const { title, startDate, dueDate, lessonId } = parsed.data;
+
+    await prisma.assignment.create({
+      data: { title, startDate, dueDate, lessonId },
+    });
+
+    revalidatePath("/list/assignments");
+    return { success: true, message: "Assignment created successfully." };
+  } catch (error) {
+    console.error("createAssignment error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to create assignment."),
+    };
+  }
+}
+
+export async function updateAssignment(data) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can update assignments.",
+      };
+    }
+
+    const parsed = assignmentSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid assignment data.",
+      };
+    }
+
+    const { id, title, startDate, dueDate, lessonId } = parsed.data;
+    if (!id) {
+      return { success: false, message: "Missing assignment ID." };
+    }
+
+    await prisma.assignment.update({
+      where: { id },
+      data: { title, startDate, dueDate, lessonId },
+    });
+
+    revalidatePath("/list/assignments");
+    return { success: true, message: "Assignment updated successfully." };
+  } catch (error) {
+    console.error("updateAssignment error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to update assignment."),
+    };
+  }
+}
+
+export async function deleteAssignment(id) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can delete assignments.",
+      };
+    }
+
+    const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      return { success: false, message: "Invalid assignment ID." };
+    }
+
+    await prisma.assignment.delete({
+      where: { id: numericId },
+    });
+
+    revalidatePath("/list/assignments");
+    return { success: true, message: "Assignment deleted successfully." };
+  } catch (error) {
+    console.error("deleteAssignment error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(
+        error,
+        "Failed to delete assignment. Make sure it has no linked results."
+      ),
     };
   }
 }

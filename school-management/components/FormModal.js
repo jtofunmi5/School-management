@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
   deleteAnnouncement,
+  deleteAssignment,
   deleteClass,
   deleteEvent,
+  deleteExam,
   deleteParent,
   deleteStudent,
   deleteSubject,
@@ -35,6 +37,12 @@ const EventForm = dynamic(() => import("./forms/EventForm"), {
 const AnnouncementForm = dynamic(() => import("./forms/AnnouncementForm"), {
   loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
 });
+const ExamForm = dynamic(() => import("./forms/ExamForm"), {
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
+});
+const AssignmentForm = dynamic(() => import("./forms/AssignmentForm"), {
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
+});
 
 const deleteActionMap = {
   teacher: deleteTeacher,
@@ -44,6 +52,8 @@ const deleteActionMap = {
   parent: deleteParent,
   event: deleteEvent,
   announcement: deleteAnnouncement,
+  exam: deleteExam,
+  assignment: deleteAssignment,
 };
 
 const forms = {
@@ -67,6 +77,12 @@ const forms = {
   ),
   announcement: (type, data, setOpen) => (
     <AnnouncementForm type={type} data={data} setOpen={setOpen} />
+  ),
+  exam: (type, data, setOpen) => (
+    <ExamForm type={type} data={data} setOpen={setOpen} />
+  ),
+  assignment: (type, data, setOpen) => (
+    <AssignmentForm type={type} data={data} setOpen={setOpen} />
   ),
 };
 

@@ -114,3 +114,33 @@ export const announcementSchema = z.object({
     .union([z.coerce.number().int().positive(), z.literal(""), z.null()])
     .optional(),
 });
+
+export const examSchema = z.object({
+  id: z.coerce.number().int().positive().optional(),
+  title: z
+    .string()
+    .trim()
+    .min(1, { message: "Title is required!" })
+    .max(100, { message: "Title must be at most 100 characters!" }),
+  startTime: z.coerce.date({ message: "Valid start date/time is required!" }),
+  endTime: z.coerce.date({ message: "Valid end date/time is required!" }),
+  lessonId: z.coerce
+    .number({ message: "Lesson ID must be a number!" })
+    .int()
+    .positive({ message: "Lesson ID is required!" }),
+});
+
+export const assignmentSchema = z.object({
+  id: z.coerce.number().int().positive().optional(),
+  title: z
+    .string()
+    .trim()
+    .min(1, { message: "Title is required!" })
+    .max(100, { message: "Title must be at most 100 characters!" }),
+  startDate: z.coerce.date({ message: "Valid start date is required!" }),
+  dueDate: z.coerce.date({ message: "Valid due date is required!" }),
+  lessonId: z.coerce
+    .number({ message: "Lesson ID must be a number!" })
+    .int()
+    .positive({ message: "Lesson ID is required!" }),
+});
