@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import InputField from "../InputField";
 import { studentSchema } from "@/lib/formValidationSchemas";
-import { createStudent } from "@/lib/actions";
+import { createStudent, updateStudent } from "@/lib/actions";
 
 const StudentForm = ({ type, data, setOpen }) => {
   const router = useRouter();
@@ -20,6 +20,7 @@ const StudentForm = ({ type, data, setOpen }) => {
   } = useForm({
     resolver: zodResolver(studentSchema),
     defaultValues: {
+      id: data?.id || "",
       username: data?.username || "",
       email: data?.email || "",
       password: "",
@@ -41,13 +42,12 @@ const StudentForm = ({ type, data, setOpen }) => {
   const onSubmit = handleSubmit((formData) => {
     setServerError("");
 
-    if (type !== "create") {
-      setServerError("Update action is not wired up yet.");
-      return;
-    }
-
     startTransition(async () => {
-      const result = await createStudent(formData);
+      const result =
+        type === "create"
+          ? await createStudent(formData)
+          : await updateStudent({ ...formData, id: data?.id });
+
       if (result?.success) {
         setOpen?.(false);
         router.refresh();

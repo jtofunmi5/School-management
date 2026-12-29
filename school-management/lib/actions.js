@@ -193,3 +193,133 @@ export async function deleteStudent(id) {
     };
   }
 }
+
+export async function updateTeacher(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can update teachers." };
+    }
+
+    const parsed = teacherSchema.safeParse(data);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
+      return {
+        success: false,
+        message: firstIssue?.message || "Invalid teacher data.",
+      };
+    }
+
+    const {
+      id,
+      username,
+      name,
+      surname,
+      email,
+      phone,
+      address,
+      bloodType,
+      birthday,
+      sex,
+      img,
+    } = parsed.data;
+
+    if (!id) {
+      return { success: false, message: "Missing teacher ID." };
+    }
+
+    await prisma.teacher.update({
+      where: { id },
+      data: {
+        username,
+        name,
+        surname,
+        email: email || null,
+        phone: phone || null,
+        address,
+        bloodType,
+        birthday,
+        sex,
+        img: img || null,
+      },
+    });
+
+    revalidatePath("/list/teachers");
+    revalidatePath(`/list/teachers/${id}`);
+    revalidatePath("/admin");
+    return { success: true, message: "Teacher updated successfully." };
+  } catch (error) {
+    console.error("updateTeacher error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to update teacher."),
+    };
+  }
+}
+
+export async function updateStudent(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can update students." };
+    }
+
+    const parsed = studentSchema.safeParse(data);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
+      return {
+        success: false,
+        message: firstIssue?.message || "Invalid student data.",
+      };
+    }
+
+    const {
+      id,
+      username,
+      name,
+      surname,
+      email,
+      phone,
+      address,
+      bloodType,
+      birthday,
+      sex,
+      img,
+      parentId,
+      classId,
+      gradeId,
+    } = parsed.data;
+
+    if (!id) {
+      return { success: false, message: "Missing student ID." };
+    }
+
+    await prisma.student.update({
+      where: { id },
+      data: {
+        username,
+        name,
+        surname,
+        email: email || null,
+        phone: phone || null,
+        address,
+        bloodType,
+        birthday,
+        sex,
+        img: img || null,
+        parentId,
+        classId,
+        gradeId,
+      },
+    });
+
+    revalidatePath("/list/students");
+    revalidatePath(`/list/students/${id}`);
+    revalidatePath("/admin");
+    return { success: true, message: "Student updated successfully." };
+  } catch (error) {
+    console.error("updateStudent error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to update student."),
+    };
+  }
+}
