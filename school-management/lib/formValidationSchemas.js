@@ -66,3 +66,51 @@ export const classSchema = z.object({
     .positive({ message: "Grade ID is required!" }),
   supervisorId: z.string().trim().optional().or(z.literal("")),
 });
+
+export const parentSchema = z.object({
+  id: z.string().optional(),
+  username: z
+    .string()
+    .trim()
+    .min(3, { message: "Username must be at least 3 characters long!" })
+    .max(20, { message: "Username must be at most 20 characters long!" }),
+  name: z.string().trim().min(1, { message: "First name is required!" }),
+  surname: z.string().trim().min(1, { message: "Last name is required!" }),
+  email: z
+    .string()
+    .trim()
+    .email({ message: "Invalid email address!" })
+    .optional()
+    .or(z.literal("")),
+  phone: z.string().trim().min(1, { message: "Phone number is required!" }),
+  address: z.string().trim().min(1, { message: "Address is required!" }),
+});
+
+export const eventSchema = z.object({
+  id: z.coerce.number().int().positive().optional(),
+  title: z
+    .string()
+    .trim()
+    .min(1, { message: "Title is required!" })
+    .max(100, { message: "Title must be at most 100 characters!" }),
+  description: z.string().trim().min(1, { message: "Description is required!" }),
+  startTime: z.coerce.date({ message: "Valid start date/time is required!" }),
+  endTime: z.coerce.date({ message: "Valid end date/time is required!" }),
+  classId: z
+    .union([z.coerce.number().int().positive(), z.literal(""), z.null()])
+    .optional(),
+});
+
+export const announcementSchema = z.object({
+  id: z.coerce.number().int().positive().optional(),
+  title: z
+    .string()
+    .trim()
+    .min(1, { message: "Title is required!" })
+    .max(100, { message: "Title must be at most 100 characters!" }),
+  description: z.string().trim().min(1, { message: "Description is required!" }),
+  date: z.coerce.date({ message: "Valid date is required!" }),
+  classId: z
+    .union([z.coerce.number().int().positive(), z.literal(""), z.null()])
+    .optional(),
+});

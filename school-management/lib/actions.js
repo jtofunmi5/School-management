@@ -5,7 +5,10 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 import prisma from "./prisma";
 import {
+  announcementSchema,
   classSchema,
+  eventSchema,
+  parentSchema,
   studentSchema,
   subjectSchema,
   teacherSchema,
@@ -528,6 +531,360 @@ export async function deleteClass(id) {
         error,
         "Failed to delete class. Make sure it has no linked students or lessons."
       ),
+    };
+  }
+}
+
+export async function createParent(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can create parents." };
+    }
+
+    const parsed = parentSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid parent data.",
+      };
+    }
+
+    const { username, name, surname, email, phone, address } = parsed.data;
+
+    await prisma.parent.create({
+      data: {
+        id: crypto.randomUUID(),
+        username,
+        name,
+        surname,
+        email: email || null,
+        phone,
+        address,
+      },
+    });
+
+    revalidatePath("/list/parent");
+    revalidatePath("/admin");
+    return { success: true, message: "Parent created successfully." };
+  } catch (error) {
+    console.error("createParent error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to create parent."),
+    };
+  }
+}
+
+export async function updateParent(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can update parents." };
+    }
+
+    const parsed = parentSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid parent data.",
+      };
+    }
+
+    const { id, username, name, surname, email, phone, address } = parsed.data;
+    if (!id) {
+      return { success: false, message: "Missing parent ID." };
+    }
+
+    await prisma.parent.update({
+      where: { id },
+      data: {
+        username,
+        name,
+        surname,
+        email: email || null,
+        phone,
+        address,
+      },
+    });
+
+    revalidatePath("/list/parent");
+    revalidatePath("/admin");
+    return { success: true, message: "Parent updated successfully." };
+  } catch (error) {
+    console.error("updateParent error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to update parent."),
+    };
+  }
+}
+
+export async function deleteParent(id) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can delete parents." };
+    }
+
+    if (!id || typeof id !== "string") {
+      return { success: false, message: "Invalid parent ID." };
+    }
+
+    await prisma.parent.delete({
+      where: { id },
+    });
+
+    revalidatePath("/list/parent");
+    revalidatePath("/admin");
+    return { success: true, message: "Parent deleted successfully." };
+  } catch (error) {
+    console.error("deleteParent error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(
+        error,
+        "Failed to delete parent. Make sure they have no linked students."
+      ),
+    };
+  }
+}
+
+export async function createEvent(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can create events." };
+    }
+
+    const parsed = eventSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid event data.",
+      };
+    }
+
+    const { title, description, startTime, endTime, classId } = parsed.data;
+
+    await prisma.event.create({
+      data: {
+        title,
+        description,
+        startTime,
+        endTime,
+        classId: classId ? Number(classId) : null,
+      },
+    });
+
+    revalidatePath("/list/events");
+    revalidatePath("/admin");
+    revalidatePath("/student");
+    revalidatePath("/teacher");
+    revalidatePath("/parent");
+    return { success: true, message: "Event created successfully." };
+  } catch (error) {
+    console.error("createEvent error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to create event."),
+    };
+  }
+}
+
+export async function updateEvent(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can update events." };
+    }
+
+    const parsed = eventSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid event data.",
+      };
+    }
+
+    const { id, title, description, startTime, endTime, classId } = parsed.data;
+    if (!id) {
+      return { success: false, message: "Missing event ID." };
+    }
+
+    await prisma.event.update({
+      where: { id },
+      data: {
+        title,
+        description,
+        startTime,
+        endTime,
+        classId: classId ? Number(classId) : null,
+      },
+    });
+
+    revalidatePath("/list/events");
+    revalidatePath("/admin");
+    revalidatePath("/student");
+    revalidatePath("/teacher");
+    revalidatePath("/parent");
+    return { success: true, message: "Event updated successfully." };
+  } catch (error) {
+    console.error("updateEvent error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to update event."),
+    };
+  }
+}
+
+export async function deleteEvent(id) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can delete events." };
+    }
+
+    const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      return { success: false, message: "Invalid event ID." };
+    }
+
+    await prisma.event.delete({
+      where: { id: numericId },
+    });
+
+    revalidatePath("/list/events");
+    revalidatePath("/admin");
+    revalidatePath("/student");
+    revalidatePath("/teacher");
+    revalidatePath("/parent");
+    return { success: true, message: "Event deleted successfully." };
+  } catch (error) {
+    console.error("deleteEvent error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to delete event."),
+    };
+  }
+}
+
+export async function createAnnouncement(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return {
+        success: false,
+        message: "Only admins can create announcements.",
+      };
+    }
+
+    const parsed = announcementSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid announcement data.",
+      };
+    }
+
+    const { title, description, date, classId } = parsed.data;
+
+    await prisma.announcement.create({
+      data: {
+        title,
+        description,
+        date,
+        classId: classId ? Number(classId) : null,
+      },
+    });
+
+    revalidatePath("/list/announcements");
+    revalidatePath("/list/messages");
+    revalidatePath("/admin");
+    revalidatePath("/student");
+    revalidatePath("/teacher");
+    revalidatePath("/parent");
+    return { success: true, message: "Announcement created successfully." };
+  } catch (error) {
+    console.error("createAnnouncement error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to create announcement."),
+    };
+  }
+}
+
+export async function updateAnnouncement(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return {
+        success: false,
+        message: "Only admins can update announcements.",
+      };
+    }
+
+    const parsed = announcementSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid announcement data.",
+      };
+    }
+
+    const { id, title, description, date, classId } = parsed.data;
+    if (!id) {
+      return { success: false, message: "Missing announcement ID." };
+    }
+
+    await prisma.announcement.update({
+      where: { id },
+      data: {
+        title,
+        description,
+        date,
+        classId: classId ? Number(classId) : null,
+      },
+    });
+
+    revalidatePath("/list/announcements");
+    revalidatePath("/list/messages");
+    revalidatePath("/admin");
+    revalidatePath("/student");
+    revalidatePath("/teacher");
+    revalidatePath("/parent");
+    return { success: true, message: "Announcement updated successfully." };
+  } catch (error) {
+    console.error("updateAnnouncement error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to update announcement."),
+    };
+  }
+}
+
+export async function deleteAnnouncement(id) {
+  try {
+    if (!(await requireAdmin())) {
+      return {
+        success: false,
+        message: "Only admins can delete announcements.",
+      };
+    }
+
+    const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      return { success: false, message: "Invalid announcement ID." };
+    }
+
+    await prisma.announcement.delete({
+      where: { id: numericId },
+    });
+
+    revalidatePath("/list/announcements");
+    revalidatePath("/list/messages");
+    revalidatePath("/admin");
+    revalidatePath("/student");
+    revalidatePath("/teacher");
+    revalidatePath("/parent");
+    return { success: true, message: "Announcement deleted successfully." };
+  } catch (error) {
+    console.error("deleteAnnouncement error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to delete announcement."),
     };
   }
 }

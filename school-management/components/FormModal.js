@@ -5,7 +5,10 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
+  deleteAnnouncement,
   deleteClass,
+  deleteEvent,
+  deleteParent,
   deleteStudent,
   deleteSubject,
   deleteTeacher,
@@ -23,12 +26,24 @@ const SubjectForm = dynamic(() => import("./forms/SubjectForm"), {
 const ClassForm = dynamic(() => import("./forms/ClassForm"), {
   loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
 });
+const ParentForm = dynamic(() => import("./forms/ParentForm"), {
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
+});
+const EventForm = dynamic(() => import("./forms/EventForm"), {
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
+});
+const AnnouncementForm = dynamic(() => import("./forms/AnnouncementForm"), {
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
+});
 
 const deleteActionMap = {
   teacher: deleteTeacher,
   student: deleteStudent,
   subject: deleteSubject,
   class: deleteClass,
+  parent: deleteParent,
+  event: deleteEvent,
+  announcement: deleteAnnouncement,
 };
 
 const forms = {
@@ -43,6 +58,15 @@ const forms = {
   ),
   class: (type, data, setOpen) => (
     <ClassForm type={type} data={data} setOpen={setOpen} />
+  ),
+  parent: (type, data, setOpen) => (
+    <ParentForm type={type} data={data} setOpen={setOpen} />
+  ),
+  event: (type, data, setOpen) => (
+    <EventForm type={type} data={data} setOpen={setOpen} />
+  ),
+  announcement: (type, data, setOpen) => (
+    <AnnouncementForm type={type} data={data} setOpen={setOpen} />
   ),
 };
 
