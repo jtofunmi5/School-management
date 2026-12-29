@@ -4,7 +4,12 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { deleteStudent, deleteTeacher } from "@/lib/actions";
+import {
+  deleteClass,
+  deleteStudent,
+  deleteSubject,
+  deleteTeacher,
+} from "@/lib/actions";
 
 const TeacherForm = dynamic(() => import("./forms/TeacherForm"), {
   loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
@@ -12,10 +17,18 @@ const TeacherForm = dynamic(() => import("./forms/TeacherForm"), {
 const StudentForm = dynamic(() => import("./forms/StudentForm"), {
   loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
 });
+const SubjectForm = dynamic(() => import("./forms/SubjectForm"), {
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
+});
+const ClassForm = dynamic(() => import("./forms/ClassForm"), {
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
+});
 
 const deleteActionMap = {
   teacher: deleteTeacher,
   student: deleteStudent,
+  subject: deleteSubject,
+  class: deleteClass,
 };
 
 const forms = {
@@ -24,6 +37,12 @@ const forms = {
   ),
   student: (type, data, setOpen) => (
     <StudentForm type={type} data={data} setOpen={setOpen} />
+  ),
+  subject: (type, data, setOpen) => (
+    <SubjectForm type={type} data={data} setOpen={setOpen} />
+  ),
+  class: (type, data, setOpen) => (
+    <ClassForm type={type} data={data} setOpen={setOpen} />
   ),
 };
 

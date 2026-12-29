@@ -39,3 +39,30 @@ export const studentSchema = teacherSchema.extend({
     .int()
     .positive({ message: "Grade ID is required!" }),
 });
+
+export const subjectSchema = z.object({
+  id: z.coerce.number().int().positive().optional(),
+  name: z
+    .string()
+    .trim()
+    .min(1, { message: "Subject name is required!" })
+    .max(60, { message: "Subject name must be at most 60 characters!" }),
+});
+
+export const classSchema = z.object({
+  id: z.coerce.number().int().positive().optional(),
+  name: z
+    .string()
+    .trim()
+    .min(1, { message: "Class name is required!" })
+    .max(20, { message: "Class name must be at most 20 characters!" }),
+  capacity: z.coerce
+    .number({ message: "Capacity must be a number!" })
+    .int()
+    .positive({ message: "Capacity must be greater than 0!" }),
+  gradeId: z.coerce
+    .number({ message: "Grade ID must be a number!" })
+    .int()
+    .positive({ message: "Grade ID is required!" }),
+  supervisorId: z.string().trim().optional().or(z.literal("")),
+});
