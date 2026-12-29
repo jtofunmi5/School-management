@@ -1,23 +1,37 @@
-  "use client";
+"use client";
+
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { deleteStudent, deleteTeacher } from "@/lib/actions";
 
-// USE LAZY LOADING
 const TeacherForm = dynamic(() => import("./forms/TeacherForm"), {
-  loading: () => <h1>Loading...</h1>,
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
 });
 const StudentForm = dynamic(() => import("./forms/StudentForm"), {
-  loading: () => <h1>Loading...</h1>,
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
 });
 
+const deleteActionMap = {
+  teacher: deleteTeacher,
+  student: deleteStudent,
+};
+
 const forms = {
-  teacher: (type, data) => <TeacherForm type={type} data={data} />,
-  student: (type, data) => <StudentForm type={type} data={data} />,
+  teacher: (type, data, setOpen) => (
+    <TeacherForm type={type} data={data} setOpen={setOpen} />
+  ),
+  student: (type, data, setOpen) => (
+    <StudentForm type={type} data={data} setOpen={setOpen} />
+  ),
 };
 
 const FormModal = ({ table, type, data, id }) => {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState("");
+  const [isPending, startTransition] = useTransition();
 
   const size = type === "create" ? "w-8 h-8" : "w-7 h-7";
   const bgColor =
@@ -27,25 +41,52 @@ const FormModal = ({ table, type, data, id }) => {
       ? "bg-sky-200"
       : "bg-purple-200";
 
+  const handleDelete = (e) => {
+    e.preventDefault();
+    setError("");
+
+    const action = deleteActionMap[table];
+    if (!action) {
+      setError(`Delete action is not wired up for "${table}" yet.`);
+      return;
+    }
+
+    startTransition(async () => {
+      const result = await action(id);
+      if (result?.success) {
+        setOpen(false);
+        router.refresh();
+      } else {
+        setError(result?.message || "Failed to delete record.");
+      }
+    });
+  };
+
   const renderFormContent = () => {
     if (type === "delete" && id) {
       return (
-        <form action="" className="p-4 flex flex-col gap-4">
+        <form onSubmit={handleDelete} className="p-4 flex flex-col gap-4">
           <span className="text-center font-medium">
             All data will be lost. Are you sure you want to delete this {table}?
           </span>
+          {error && (
+            <p className="text-center text-xs text-red-500">{error}</p>
+          )}
           <button
             type="submit"
-            className="bg-red-700 text-white py-2 px-4 rounded-md border-none w-max self-center cursor-pointer"
+            disabled={isPending}
+            className="bg-red-700 text-white py-2 px-4 rounded-md border-none w-max self-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Delete
+            {isPending ? "Deleting..." : "Delete"}
           </button>
         </form>
       );
     }
 
     if (type === "create" || type === "update") {
-      return forms[table] ? forms[table](type, data) : "Form not found!";
+      return forms[table]
+        ? forms[table](type, data, setOpen)
+        : "Form not found!";
     }
 
     return "Form not found!";
@@ -56,14 +97,22 @@ const FormModal = ({ table, type, data, id }) => {
       <button
         type="button"
         className={`${size} flex items-center justify-center rounded-full cursor-pointer ${bgColor}`}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setError("");
+          setOpen(true);
+        }}
       >
-        <Image src={`/${type}.png`} alt={`${type} action`} width={16} height={16} />
+        <Image
+          src={`/${type}.png`}
+          alt={`${type} action`}
+          width={16}
+          height={16}
+        />
       </button>
 
       {open && (
-        <div className="w-screen h-screen fixed left-0 top-0 bg-black/60 z-50 flex items-center justify-center">
-          <div className="bg-white p-4 rounded-md relative w-[90%] md:w-[70%] lg:w-[60%] xl:w-[50%] 2xl:w-[40%]">
+        <div className="w-screen h-screen fixed left-0 top-0 bg-black/60 z-50 flex items-center justify-center p-4">
+          <div className="bg-white p-6 rounded-md relative w-full md:w-[70%] lg:w-[60%] xl:w-[50%] 2xl:w-[40%] max-h-[90vh] overflow-y-auto">
             {renderFormContent()}
             <button
               type="button"

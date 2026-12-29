@@ -1,0 +1,41 @@
+import { z } from "zod";
+
+export const teacherSchema = z.object({
+  id: z.string().optional(),
+  username: z
+    .string()
+    .trim()
+    .min(3, { message: "Username must be at least 3 characters long!" })
+    .max(20, { message: "Username must be at most 20 characters long!" }),
+  password: z
+    .string()
+    .min(8, { message: "Password must be at least 8 characters long!" })
+    .optional()
+    .or(z.literal("")),
+  name: z.string().trim().min(1, { message: "First name is required!" }),
+  surname: z.string().trim().min(1, { message: "Last name is required!" }),
+  email: z
+    .string()
+    .trim()
+    .email({ message: "Invalid email address!" })
+    .optional()
+    .or(z.literal("")),
+  phone: z.string().trim().optional().or(z.literal("")),
+  address: z.string().trim().min(1, { message: "Address is required!" }),
+  bloodType: z.string().trim().min(1, { message: "Blood type is required!" }),
+  birthday: z.coerce.date({ message: "Valid birthday is required!" }),
+  sex: z.enum(["MALE", "FEMALE"], { message: "Sex is required!" }),
+  img: z.string().optional().or(z.literal("")),
+});
+
+export const studentSchema = teacherSchema.extend({
+  parentId: z.string().trim().min(1, { message: "Parent ID is required!" }),
+  classId: z.coerce
+    .number({ message: "Class ID must be a number!" })
+    .int()
+    .positive({ message: "Class ID is required!" }),
+  gradeId: z.coerce
+    .number({ message: "Grade ID must be a number!" })
+    .int()
+    .positive({ message: "Grade ID is required!" }),
+});

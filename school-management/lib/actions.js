@@ -1,0 +1,195 @@
+"use server";
+
+import crypto from "crypto";
+import { revalidatePath } from "next/cache";
+import { auth } from "@clerk/nextjs/server";
+import prisma from "./prisma";
+import { studentSchema, teacherSchema } from "./formValidationSchemas";
+
+async function requireAdmin() {
+  const { sessionClaims } = await auth();
+  const role = sessionClaims?.metadata?.role;
+  return role === "admin";
+}
+
+function getErrorMessage(error, fallback) {
+  if (error?.code === "P2002") {
+    const target = Array.isArray(error?.meta?.target)
+      ? error.meta.target.join(", ")
+      : "a unique field";
+    return `A record with this ${target} already exists.`;
+  }
+  if (error?.code === "P2003") {
+    return "Referenced Parent, Class, or Grade ID does not exist (or this record is linked to other records).";
+  }
+  if (error?.code === "P2025") {
+    return "Record not found.";
+  }
+  return fallback;
+}
+
+export async function createTeacher(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can create teachers." };
+    }
+
+    const parsed = teacherSchema.safeParse(data);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
+      return {
+        success: false,
+        message: firstIssue?.message || "Invalid teacher data.",
+      };
+    }
+
+    const { username, name, surname, email, phone, address, bloodType, birthday, sex, img } =
+      parsed.data;
+
+    await prisma.teacher.create({
+      data: {
+        id: crypto.randomUUID(),
+        username,
+        name,
+        surname,
+        email: email || null,
+        phone: phone || null,
+        address,
+        bloodType,
+        birthday,
+        sex,
+        img: img || null,
+      },
+    });
+
+    revalidatePath("/list/teachers");
+    revalidatePath("/admin");
+    return { success: true, message: "Teacher created successfully." };
+  } catch (error) {
+    console.error("createTeacher error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to create teacher."),
+    };
+  }
+}
+
+export async function deleteTeacher(id) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can delete teachers." };
+    }
+
+    if (!id || typeof id !== "string") {
+      return { success: false, message: "Invalid teacher ID." };
+    }
+
+    await prisma.teacher.delete({
+      where: { id },
+    });
+
+    revalidatePath("/list/teachers");
+    revalidatePath("/admin");
+    return { success: true, message: "Teacher deleted successfully." };
+  } catch (error) {
+    console.error("deleteTeacher error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(
+        error,
+        "Failed to delete teacher. Make sure they are not assigned to lessons or classes."
+      ),
+    };
+  }
+}
+
+export async function createStudent(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can create students." };
+    }
+
+    const parsed = studentSchema.safeParse(data);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
+      return {
+        success: false,
+        message: firstIssue?.message || "Invalid student data.",
+      };
+    }
+
+    const {
+      username,
+      name,
+      surname,
+      email,
+      phone,
+      address,
+      bloodType,
+      birthday,
+      sex,
+      img,
+      parentId,
+      classId,
+      gradeId,
+    } = parsed.data;
+
+    await prisma.student.create({
+      data: {
+        id: crypto.randomUUID(),
+        username,
+        name,
+        surname,
+        email: email || null,
+        phone: phone || null,
+        address,
+        bloodType,
+        birthday,
+        sex,
+        img: img || null,
+        parentId,
+        classId,
+        gradeId,
+      },
+    });
+
+    revalidatePath("/list/students");
+    revalidatePath("/admin");
+    return { success: true, message: "Student created successfully." };
+  } catch (error) {
+    console.error("createStudent error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to create student."),
+    };
+  }
+}
+
+export async function deleteStudent(id) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can delete students." };
+    }
+
+    if (!id || typeof id !== "string") {
+      return { success: false, message: "Invalid student ID." };
+    }
+
+    await prisma.student.delete({
+      where: { id },
+    });
+
+    revalidatePath("/list/students");
+    revalidatePath("/admin");
+    return { success: true, message: "Student deleted successfully." };
+  } catch (error) {
+    console.error("deleteStudent error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(
+        error,
+        "Failed to delete student. Make sure they have no linked results or attendance records."
+      ),
+    };
+  }
+}
