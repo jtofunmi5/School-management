@@ -7,10 +7,13 @@ import { useState, useTransition } from "react";
 import {
   deleteAnnouncement,
   deleteAssignment,
+  deleteAttendance,
   deleteClass,
   deleteEvent,
   deleteExam,
+  deleteLesson,
   deleteParent,
+  deleteResult,
   deleteStudent,
   deleteSubject,
   deleteTeacher,
@@ -43,6 +46,15 @@ const ExamForm = dynamic(() => import("./forms/ExamForm"), {
 const AssignmentForm = dynamic(() => import("./forms/AssignmentForm"), {
   loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
 });
+const LessonForm = dynamic(() => import("./forms/LessonForm"), {
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
+});
+const ResultForm = dynamic(() => import("./forms/ResultForm"), {
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
+});
+const AttendanceForm = dynamic(() => import("./forms/AttendanceForm"), {
+  loading: () => <p className="p-4 text-sm text-gray-500">Loading...</p>,
+});
 
 const deleteActionMap = {
   teacher: deleteTeacher,
@@ -54,6 +66,9 @@ const deleteActionMap = {
   announcement: deleteAnnouncement,
   exam: deleteExam,
   assignment: deleteAssignment,
+  lesson: deleteLesson,
+  result: deleteResult,
+  attendance: deleteAttendance,
 };
 
 const forms = {
@@ -83,6 +98,15 @@ const forms = {
   ),
   assignment: (type, data, setOpen) => (
     <AssignmentForm type={type} data={data} setOpen={setOpen} />
+  ),
+  lesson: (type, data, setOpen) => (
+    <LessonForm type={type} data={data} setOpen={setOpen} />
+  ),
+  result: (type, data, setOpen) => (
+    <ResultForm type={type} data={data} setOpen={setOpen} />
+  ),
+  attendance: (type, data, setOpen) => (
+    <AttendanceForm type={type} data={data} setOpen={setOpen} />
   ),
 };
 

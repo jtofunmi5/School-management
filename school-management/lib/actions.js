@@ -7,10 +7,13 @@ import prisma from "./prisma";
 import {
   announcementSchema,
   assignmentSchema,
+  attendanceSchema,
   classSchema,
   eventSchema,
   examSchema,
+  lessonSchema,
   parentSchema,
+  resultSchema,
   studentSchema,
   subjectSchema,
   teacherSchema,
@@ -1101,6 +1104,326 @@ export async function deleteAssignment(id) {
         error,
         "Failed to delete assignment. Make sure it has no linked results."
       ),
+    };
+  }
+}
+
+export async function createLesson(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can create lessons." };
+    }
+
+    const parsed = lessonSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid lesson data.",
+      };
+    }
+
+    const { name, day, startTime, endTime, subjectId, classId, teacherId } =
+      parsed.data;
+
+    await prisma.lesson.create({
+      data: { name, day, startTime, endTime, subjectId, classId, teacherId },
+    });
+
+    revalidatePath("/list/lessons");
+    revalidatePath("/student");
+    revalidatePath("/teacher");
+    revalidatePath("/parent");
+    return { success: true, message: "Lesson created successfully." };
+  } catch (error) {
+    console.error("createLesson error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to create lesson."),
+    };
+  }
+}
+
+export async function updateLesson(data) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can update lessons." };
+    }
+
+    const parsed = lessonSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid lesson data.",
+      };
+    }
+
+    const { id, name, day, startTime, endTime, subjectId, classId, teacherId } =
+      parsed.data;
+    if (!id) {
+      return { success: false, message: "Missing lesson ID." };
+    }
+
+    await prisma.lesson.update({
+      where: { id },
+      data: { name, day, startTime, endTime, subjectId, classId, teacherId },
+    });
+
+    revalidatePath("/list/lessons");
+    revalidatePath("/student");
+    revalidatePath("/teacher");
+    revalidatePath("/parent");
+    return { success: true, message: "Lesson updated successfully." };
+  } catch (error) {
+    console.error("updateLesson error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to update lesson."),
+    };
+  }
+}
+
+export async function deleteLesson(id) {
+  try {
+    if (!(await requireAdmin())) {
+      return { success: false, message: "Only admins can delete lessons." };
+    }
+
+    const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      return { success: false, message: "Invalid lesson ID." };
+    }
+
+    await prisma.lesson.delete({
+      where: { id: numericId },
+    });
+
+    revalidatePath("/list/lessons");
+    revalidatePath("/student");
+    revalidatePath("/teacher");
+    revalidatePath("/parent");
+    return { success: true, message: "Lesson deleted successfully." };
+  } catch (error) {
+    console.error("deleteLesson error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(
+        error,
+        "Failed to delete lesson. Make sure it has no linked exams, assignments, or attendance records."
+      ),
+    };
+  }
+}
+
+export async function createResult(data) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can create results.",
+      };
+    }
+
+    const parsed = resultSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid result data.",
+      };
+    }
+
+    const { score, studentId, examId, assignmentId } = parsed.data;
+
+    await prisma.result.create({
+      data: {
+        score,
+        studentId,
+        examId: examId ? Number(examId) : null,
+        assignmentId: assignmentId ? Number(assignmentId) : null,
+      },
+    });
+
+    revalidatePath("/list/results");
+    return { success: true, message: "Result created successfully." };
+  } catch (error) {
+    console.error("createResult error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to create result."),
+    };
+  }
+}
+
+export async function updateResult(data) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can update results.",
+      };
+    }
+
+    const parsed = resultSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid result data.",
+      };
+    }
+
+    const { id, score, studentId, examId, assignmentId } = parsed.data;
+    if (!id) {
+      return { success: false, message: "Missing result ID." };
+    }
+
+    await prisma.result.update({
+      where: { id },
+      data: {
+        score,
+        studentId,
+        examId: examId ? Number(examId) : null,
+        assignmentId: assignmentId ? Number(assignmentId) : null,
+      },
+    });
+
+    revalidatePath("/list/results");
+    return { success: true, message: "Result updated successfully." };
+  } catch (error) {
+    console.error("updateResult error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to update result."),
+    };
+  }
+}
+
+export async function deleteResult(id) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can delete results.",
+      };
+    }
+
+    const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      return { success: false, message: "Invalid result ID." };
+    }
+
+    await prisma.result.delete({
+      where: { id: numericId },
+    });
+
+    revalidatePath("/list/results");
+    return { success: true, message: "Result deleted successfully." };
+  } catch (error) {
+    console.error("deleteResult error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to delete result."),
+    };
+  }
+}
+
+export async function createAttendance(data) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can record attendance.",
+      };
+    }
+
+    const parsed = attendanceSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid attendance data.",
+      };
+    }
+
+    const { date, present, studentId, lessonId } = parsed.data;
+
+    await prisma.attendance.create({
+      data: { date, present, studentId, lessonId },
+    });
+
+    revalidatePath("/list/attendance");
+    revalidatePath(`/list/students/${studentId}`);
+    return { success: true, message: "Attendance recorded successfully." };
+  } catch (error) {
+    console.error("createAttendance error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to record attendance."),
+    };
+  }
+}
+
+export async function updateAttendance(data) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can update attendance.",
+      };
+    }
+
+    const parsed = attendanceSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid attendance data.",
+      };
+    }
+
+    const { id, date, present, studentId, lessonId } = parsed.data;
+    if (!id) {
+      return { success: false, message: "Missing attendance ID." };
+    }
+
+    await prisma.attendance.update({
+      where: { id },
+      data: { date, present, studentId, lessonId },
+    });
+
+    revalidatePath("/list/attendance");
+    revalidatePath(`/list/students/${studentId}`);
+    return { success: true, message: "Attendance updated successfully." };
+  } catch (error) {
+    console.error("updateAttendance error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to update attendance."),
+    };
+  }
+}
+
+export async function deleteAttendance(id) {
+  try {
+    if (!(await requireAdminOrTeacher())) {
+      return {
+        success: false,
+        message: "Only admins and teachers can delete attendance records.",
+      };
+    }
+
+    const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      return { success: false, message: "Invalid attendance ID." };
+    }
+
+    await prisma.attendance.delete({
+      where: { id: numericId },
+    });
+
+    revalidatePath("/list/attendance");
+    return { success: true, message: "Attendance deleted successfully." };
+  } catch (error) {
+    console.error("deleteAttendance error:", error);
+    return {
+      success: false,
+      message: getErrorMessage(error, "Failed to delete attendance record."),
     };
   }
 }

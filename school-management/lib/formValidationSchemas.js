@@ -144,3 +144,61 @@ export const assignmentSchema = z.object({
     .int()
     .positive({ message: "Lesson ID is required!" }),
 });
+
+export const lessonSchema = z.object({
+  id: z.coerce.number().int().positive().optional(),
+  name: z
+    .string()
+    .trim()
+    .min(1, { message: "Lesson name is required!" })
+    .max(100, { message: "Lesson name must be at most 100 characters!" }),
+  day: z.enum(["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"], {
+    message: "Day is required!",
+  }),
+  startTime: z.coerce.date({ message: "Valid start date/time is required!" }),
+  endTime: z.coerce.date({ message: "Valid end date/time is required!" }),
+  subjectId: z.coerce
+    .number({ message: "Subject ID must be a number!" })
+    .int()
+    .positive({ message: "Subject ID is required!" }),
+  classId: z.coerce
+    .number({ message: "Class ID must be a number!" })
+    .int()
+    .positive({ message: "Class ID is required!" }),
+  teacherId: z.string().trim().min(1, { message: "Teacher ID is required!" }),
+});
+
+export const resultSchema = z
+  .object({
+    id: z.coerce.number().int().positive().optional(),
+    score: z.coerce
+      .number({ message: "Score must be a number!" })
+      .int()
+      .min(0, { message: "Score must be between 0 and 100!" })
+      .max(100, { message: "Score must be between 0 and 100!" }),
+    studentId: z.string().trim().min(1, { message: "Student ID is required!" }),
+    examId: z
+      .union([z.coerce.number().int().positive(), z.literal(""), z.null()])
+      .optional(),
+    assignmentId: z
+      .union([z.coerce.number().int().positive(), z.literal(""), z.null()])
+      .optional(),
+  })
+  .refine((data) => Boolean(data.examId) || Boolean(data.assignmentId), {
+    message: "Provide either an Exam ID or an Assignment ID.",
+    path: ["examId"],
+  });
+
+export const attendanceSchema = z.object({
+  id: z.coerce.number().int().positive().optional(),
+  date: z.coerce.date({ message: "Valid date is required!" }),
+  present: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : val),
+    z.boolean({ message: "Attendance status is required!" })
+  ),
+  studentId: z.string().trim().min(1, { message: "Student ID is required!" }),
+  lessonId: z.coerce
+    .number({ message: "Lesson ID must be a number!" })
+    .int()
+    .positive({ message: "Lesson ID is required!" }),
+});
