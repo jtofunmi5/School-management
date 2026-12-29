@@ -82,6 +82,7 @@ export default function TeachersTableClient({ data, count, page, role }) {
                     <img src="/view.png" alt="" width={16} height={16} />
                   </button>
                 </Link>
+                <FormModal table="teacher" type="update" data={item} />
                 <FormModal table="teacher" type="delete" id={item.id} />
               </div>
             ),
