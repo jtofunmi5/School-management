@@ -1,5 +1,5 @@
 import Announcements from "@/components/Announcement";
-import BigCalendar from "@/components/BigCalendar";
+import BigCalendarContainer from "@/components/BigCalendarContainer";
 import FormModal from "@/components/FormModal";
 import Performance from "@/components/Performance";
 import prisma from "@/lib/prisma";
@@ -167,7 +167,7 @@ const SingleStudentPage = async ({ params }) => {
         {/* BOTTOM */}
         <div className="mt-4 bg-white rounded-md p-4 h-[800px]">
           <h1>Student&apos;s Schedule</h1>
-          <BigCalendar />
+          <BigCalendarContainer type="classId" id={student.classId} />
         </div>
       </div>
       {/* RIGHT */}
