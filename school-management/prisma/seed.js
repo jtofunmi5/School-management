@@ -566,6 +566,46 @@ async function main() {
     }
   }
 
+  // 15. Finance (12 months income + expense)
+  const existingFinance = await prisma.finance.count();
+  if (existingFinance === 0) {
+    const monthlyFinance = [
+      { month: "Jan", income: 4200, expense: 2400 },
+      { month: "Feb", income: 3600, expense: 1950 },
+      { month: "Mar", income: 4800, expense: 3100 },
+      { month: "Apr", income: 3900, expense: 2800 },
+      { month: "May", income: 5100, expense: 3200 },
+      { month: "Jun", income: 4500, expense: 2900 },
+      { month: "Jul", income: 3800, expense: 2600 },
+      { month: "Aug", income: 4100, expense: 2750 },
+      { month: "Sep", income: 5400, expense: 3300 },
+      { month: "Oct", income: 4700, expense: 3000 },
+      { month: "Nov", income: 4300, expense: 2850 },
+      { month: "Dec", income: 4950, expense: 3400 },
+    ];
+
+    for (const row of monthlyFinance) {
+      await prisma.finance.createMany({
+        data: [
+          {
+            title: `${row.month} Tuition & Fees`,
+            amount: row.income,
+            type: "INCOME",
+            month: row.month,
+            year: 2026,
+          },
+          {
+            title: `${row.month} Operations & Salaries`,
+            amount: row.expense,
+            type: "EXPENSE",
+            month: row.month,
+            year: 2026,
+          },
+        ],
+      });
+    }
+  }
+
   console.log(
     `Seeding completed! Admins: ${admins.length}, Grades: ${grades.length}, Classes: ${classes.length}, Subjects: ${subjects.length}, Teachers: ${teachers.length}, Parents: ${parents.length}, Students: ${students.length}, Lessons: ${lessons.length}, Exams: ${exams.length}, Assignments: ${assignments.length}`
   );

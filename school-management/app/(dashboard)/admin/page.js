@@ -13,6 +13,10 @@ const formatTime = (value) =>
   }).format(new Date(value));
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+const MONTH_LABELS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
 
 export default async function Page() {
   const [
@@ -24,6 +28,7 @@ export default async function Page() {
     rawEvents,
     announcements,
     attendanceRecords,
+    financeRecords,
   ] = await prisma.$transaction([
     prisma.student.count(),
     prisma.parent.count(),
@@ -44,6 +49,10 @@ export default async function Page() {
     prisma.attendance.findMany({
       select: { date: true, present: true },
     }),
+    prisma.finance.findMany({
+      where: { year: 2026 },
+      select: { month: true, type: true, amount: true },
+    }),
   ]);
 
   const boys =
@@ -57,7 +66,7 @@ export default async function Page() {
   }, {});
 
   for (const record of attendanceRecords) {
-    const dayIndex = new Date(record.date).getDay(); // 0=Sun, 1=Mon ... 5=Fri
+    const dayIndex = new Date(record.date).getDay();
     if (dayIndex >= 1 && dayIndex <= 5) {
       const label = DAY_LABELS[dayIndex - 1];
       if (record.present) {
@@ -69,6 +78,23 @@ export default async function Page() {
   }
 
   const attendanceData = DAY_LABELS.map((label) => attendanceMap[label]);
+
+  const financeMap = MONTH_LABELS.reduce((acc, name) => {
+    acc[name] = { name, income: 0, expense: 0 };
+    return acc;
+  }, {});
+
+  for (const entry of financeRecords) {
+    if (financeMap[entry.month]) {
+      if (entry.type === "INCOME") {
+        financeMap[entry.month].income += entry.amount;
+      } else if (entry.type === "EXPENSE") {
+        financeMap[entry.month].expense += entry.amount;
+      }
+    }
+  }
+
+  const financeData = MONTH_LABELS.map((label) => financeMap[label]);
 
   const events = rawEvents.map((event) => ({
     id: event.id,
@@ -113,7 +139,7 @@ export default async function Page() {
         </div>
 
         <div className="w-full h-[500px]">
-          <FinanceChart />
+          <FinanceChart data={financeData} />
         </div>
       </div>
 

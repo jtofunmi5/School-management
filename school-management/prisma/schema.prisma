@@ -191,3 +191,18 @@ enum Day {
   THURSDAY
   FRIDAY
 }
+
+model Finance {
+  id        Int         @id @default(autoincrement())
+  title     String
+  amount    Int
+  type      FinanceType
+  month     String
+  year      Int         @default(2026)
+  createdAt DateTime    @default(now())
+}
+
+enum FinanceType {
+  INCOME
+  EXPENSE
+}
