@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import styled from "styled-components";
 
-const Input = ({ value, onChange, placeholder = "Type your text" }) => {
+const SearchbarInner = ({ value, onChange, placeholder = "Type your text" }) => {
   const isControlled = typeof onChange === "function";
 
   const router = useRouter();
@@ -122,6 +122,16 @@ const Input = ({ value, onChange, placeholder = "Type your text" }) => {
     </StyledWrapper>
   );
 };
+
+const Input = (props) => (
+  <Suspense
+    fallback={
+      <div className="h-[40px] w-full rounded-[30px] border-2 border-gray-300 bg-white" />
+    }
+  >
+    <SearchbarInner {...props} />
+  </Suspense>
+);
 
 const StyledWrapper = styled.div`
   /* From uiverse.io by @satyamchaudharydev */

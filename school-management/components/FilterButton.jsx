@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MdOutlineSettingsInputComposite } from "react-icons/md";
 
-export default function FilterButton({
+function FilterButtonInner({
   paramName,
   options = [],
   allLabel = "All",
@@ -86,5 +86,17 @@ export default function FilterButton({
         </div>
       )}
     </div>
+  );
+}
+
+export default function FilterButton(props) {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-8 h-8 rounded-full bg-amber-300 shrink-0" />
+      }
+    >
+      <FilterButtonInner {...props} />
+    </Suspense>
   );
 }

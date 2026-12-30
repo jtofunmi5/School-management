@@ -1,9 +1,10 @@
 "use client";
 
+import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ITEM_PER_PAGE } from "@/lib/settings";
 
-const Pagination = ({ page, count }) => {
+const PaginationInner = ({ page, count }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -59,5 +60,11 @@ const Pagination = ({ page, count }) => {
     </div>
   );
 };
+
+const Pagination = (props) => (
+  <Suspense fallback={<div className="p-4 h-12" />}>
+    <PaginationInner {...props} />
+  </Suspense>
+);
 
 export default Pagination;
