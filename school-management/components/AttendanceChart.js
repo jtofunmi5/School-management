@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   BarChart,
   Bar,
@@ -25,9 +26,13 @@ export default function AttendanceChart({ data = DEFAULT_DATA }) {
     <div className="bg-white rounded-xl p-4 h-full flex flex-col justify-between shadow-sm border border-gray-100">
       <div className="flex justify-between items-center">
         <h1 className="text-lg font-semibold text-gray-800">Attendance</h1>
-        <span className="text-gray-400 cursor-pointer text-xl font-bold">
+        <Link
+          href="/list/attendance"
+          title="View attendance"
+          className="text-gray-400 hover:text-gray-600 cursor-pointer text-xl font-bold transition-colors"
+        >
           •••
-        </span>
+        </Link>
       </div>
 
       <div className="w-full h-[250px] mt-2">

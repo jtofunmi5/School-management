@@ -2,6 +2,7 @@
 
 import "react-calendar/dist/Calendar.css";
 import { useState } from "react";
+import Link from "next/link";
 import Calendar from "react-calendar";
 
 export default function EventCalender({ events = [] }) {
@@ -13,9 +14,13 @@ export default function EventCalender({ events = [] }) {
 
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold my-4">Events</h1>
-        <span className="text-gray-400 cursor-pointer text-xl font-bold">
+        <Link
+          href="/list/events"
+          title="View all events"
+          className="text-gray-400 hover:text-gray-600 cursor-pointer text-xl font-bold transition-colors"
+        >
           •••
-        </span>
+        </Link>
       </div>
 
       <div className="max-h-[350px] overflow-y-auto pr-2 flex flex-col gap-4">

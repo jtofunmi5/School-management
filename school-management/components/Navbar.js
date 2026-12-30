@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { UserButton, useUser } from "@clerk/nextjs";
 import Searchbar from "./ui/searchbar";
 import { FaRocketchat } from "react-icons/fa";
@@ -9,6 +10,8 @@ import { TfiAnnouncement } from "react-icons/tfi";
 
 const Navbar = ({ announcementCount = 0 }) => {
   const [navSearch, setNavSearch] = useState("");
+  const router = useRouter();
+  const pathname = usePathname();
   const { user, isLoaded } = useUser();
 
   const displayName =
@@ -21,14 +24,31 @@ const Navbar = ({ announcementCount = 0 }) => {
     ? rawRole.charAt(0).toUpperCase() + rawRole.slice(1)
     : "";
 
+  const handleNavSearchSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = navSearch.trim();
+    if (!trimmed) return;
+    const target = pathname?.startsWith("/list/")
+      ? pathname
+      : "/list/students";
+    router.push(`${target}?search=${encodeURIComponent(trimmed)}`);
+  };
+
   return (
     <div className="flex justify-between items-center px-6 py-3 border-b border-gray-200">
       {/* Left: Search Bar */}
-      <div className="hidden md:block lg:block">
+      <div
+        className="hidden md:block lg:block"
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            handleNavSearchSubmit(e);
+          }
+        }}
+      >
         <Searchbar
           value={navSearch}
           onChange={(e) => setNavSearch(e.target.value)}
-          placeholder="search..."
+          placeholder="Search students or current list..."
         />
       </div>
 
