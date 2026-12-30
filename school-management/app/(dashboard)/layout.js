@@ -4,6 +4,8 @@ import Menu from "../../components/Menu";
 import Navbar from "@/components/Navbar";
 import prisma from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 const layout = async ({ children }) => {
   const announcementCount = await prisma.announcement.count();
 
