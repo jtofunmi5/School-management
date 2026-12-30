@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { UserButton, useUser } from "@clerk/nextjs";
 import Searchbar from "./ui/searchbar";
 import { FaRocketchat } from "react-icons/fa";
 import { TfiAnnouncement } from "react-icons/tfi";
 
-const Navbar = () => {
+const Navbar = ({ announcementCount = 0 }) => {
   const [navSearch, setNavSearch] = useState("");
   const { user, isLoaded } = useUser();
 
@@ -34,13 +35,27 @@ const Navbar = () => {
       {/* Right: Icons and User Profile */}
       <div className="flex items-center gap-4 w-full justify-end">
         <div className="flex items-center gap-4 text-gray-600 text-lg">
-          <FaRocketchat className="cursor-pointer hover:text-gray-800" />
-          <div className="relative flex items-center cursor-pointer">
-            <TfiAnnouncement className="cursor-pointer hover:text-gray-800" />
-            <span className="absolute -top-3.5 -right-4 bg-red-950 text-white text-[10px] font-bold w-3 h-full flex items-center justify-center rounded-xl p-2">
-              23
-            </span>
-          </div>
+          <Link
+            href="/list/messages"
+            title="Messages"
+            aria-label="Messages"
+            className="hover:text-gray-800 transition-colors"
+          >
+            <FaRocketchat />
+          </Link>
+          <Link
+            href="/list/announcements"
+            title="Announcements"
+            aria-label="Announcements"
+            className="relative flex items-center hover:text-gray-800 transition-colors"
+          >
+            <TfiAnnouncement />
+            {announcementCount > 0 && (
+              <span className="absolute -top-2.5 -right-2.5 bg-red-950 text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full">
+                {announcementCount > 99 ? "99+" : announcementCount}
+              </span>
+            )}
+          </Link>
         </div>
 
         <div className="flex items-center gap-3 pl-3 border-l border-gray-200">
