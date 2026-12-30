@@ -12,35 +12,44 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const data = [
-  { name: "Mon", present: 60, absent: 40 },
-  { name: "Tue", present: 70, absent: 60 },
-  { name: "Wed", present: 90, absent: 75 },
-  { name: "Thu", present: 90, absent: 75 },
-  { name: "Fri", present: 65, absent: 55 },
+const DEFAULT_DATA = [
+  { name: "Mon", present: 0, absent: 0 },
+  { name: "Tue", present: 0, absent: 0 },
+  { name: "Wed", present: 0, absent: 0 },
+  { name: "Thu", present: 0, absent: 0 },
+  { name: "Fri", present: 0, absent: 0 },
 ];
 
-export default function AttendanceChart() {
+export default function AttendanceChart({ data = DEFAULT_DATA }) {
   return (
     <div className="bg-white rounded-xl p-4 h-full flex flex-col justify-between shadow-sm border border-gray-100">
-      
       <div className="flex justify-between items-center">
         <h1 className="text-lg font-semibold text-gray-800">Attendance</h1>
-        <span className="text-gray-400 cursor-pointer text-xl font-bold">•••</span>
+        <span className="text-gray-400 cursor-pointer text-xl font-bold">
+          •••
+        </span>
       </div>
 
-     
       <div className="w-full h-[250px] mt-2">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart width={500} height={300} data={data} barSize={20}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ddd" />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="#ddd"
+            />
             <XAxis
               dataKey="name"
               axisLine={false}
               tick={{ fill: "#d1d5db" }}
               tickLine={false}
             />
-            <YAxis axisLine={false} tick={{ fill: "#d1d5db" }} tickLine={false} />
+            <YAxis
+              axisLine={false}
+              allowDecimals={false}
+              tick={{ fill: "#d1d5db" }}
+              tickLine={false}
+            />
             <Tooltip
               contentStyle={{ borderRadius: "10px", borderColor: "lightgray" }}
             />

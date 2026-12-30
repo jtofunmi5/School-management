@@ -3,12 +3,16 @@
 import Image from "next/image";
 import { PieChart, Pie, ResponsiveContainer } from "recharts";
 
-const data = [
-  { name: "Group A", value: 92, fill: "#C3EBFA" },
-  { name: "Group B", value: 8, fill: "#FAE27C" },
-];
+const Performance = ({ score = null }) => {
+  const hasScore = typeof score === "number" && !Number.isNaN(score);
+  const clamped = hasScore ? Math.max(0, Math.min(100, score)) : 0;
+  const displayScore = hasScore ? (clamped / 10).toFixed(1) : "—";
 
-const Performance = () => {
+  const data = [
+    { name: "Score", value: clamped, fill: "#C3EBFA" },
+    { name: "Remaining", value: 100 - clamped, fill: "#FAE27C" },
+  ];
+
   return (
     <div className="bg-white p-4 rounded-md h-80 relative">
       <div className="flex items-center justify-between">
@@ -31,12 +35,12 @@ const Performance = () => {
       </ResponsiveContainer>
 
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-        <h1 className="text-3xl font-bold">9.2</h1>
+        <h1 className="text-3xl font-bold">{displayScore}</h1>
         <p className="text-xs text-gray-300">of 10 max LTS</p>
       </div>
 
       <h2 className="font-medium absolute bottom-16 left-0 right-0 m-auto text-center">
-        1st Semester - 2nd Semester
+        Average Result Score
       </h2>
     </div>
   );

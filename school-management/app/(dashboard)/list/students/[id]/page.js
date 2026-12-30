@@ -26,6 +26,9 @@ const SingleStudentPage = async ({ params }) => {
       attendances: {
         select: { present: true },
       },
+      results: {
+        select: { score: true },
+      },
     },
   });
 
@@ -207,7 +210,14 @@ const SingleStudentPage = async ({ params }) => {
             </Link>
           </div>
         </div>
-        <Performance />
+        <Performance
+          score={
+            student.results.length > 0
+              ? student.results.reduce((sum, r) => sum + r.score, 0) /
+                student.results.length
+              : null
+          }
+        />
         <Announcements />
       </div>
     </div>

@@ -12,6 +12,8 @@ const formatTime = (value) =>
     minute: "2-digit",
   }).format(new Date(value));
 
+const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+
 export default async function Page() {
   const [
     studentCount,
@@ -21,6 +23,7 @@ export default async function Page() {
     studentSexGroups,
     rawEvents,
     announcements,
+    attendanceRecords,
   ] = await prisma.$transaction([
     prisma.student.count(),
     prisma.parent.count(),
@@ -38,12 +41,34 @@ export default async function Page() {
       take: 3,
       orderBy: { date: "desc" },
     }),
+    prisma.attendance.findMany({
+      select: { date: true, present: true },
+    }),
   ]);
 
   const boys =
     studentSexGroups.find((group) => group.sex === "MALE")?._count ?? 0;
   const girls =
     studentSexGroups.find((group) => group.sex === "FEMALE")?._count ?? 0;
+
+  const attendanceMap = DAY_LABELS.reduce((acc, name) => {
+    acc[name] = { name, present: 0, absent: 0 };
+    return acc;
+  }, {});
+
+  for (const record of attendanceRecords) {
+    const dayIndex = new Date(record.date).getDay(); // 0=Sun, 1=Mon ... 5=Fri
+    if (dayIndex >= 1 && dayIndex <= 5) {
+      const label = DAY_LABELS[dayIndex - 1];
+      if (record.present) {
+        attendanceMap[label].present += 1;
+      } else {
+        attendanceMap[label].absent += 1;
+      }
+    }
+  }
+
+  const attendanceData = DAY_LABELS.map((label) => attendanceMap[label]);
 
   const events = rawEvents.map((event) => ({
     id: event.id,
@@ -83,7 +108,7 @@ export default async function Page() {
             <DataPiechart boys={boys} girls={girls} />
           </div>
           <div className="w-full lg:w-2/3 h-[450px]">
-            <AttendanceChart />
+            <AttendanceChart data={attendanceData} />
           </div>
         </div>
 

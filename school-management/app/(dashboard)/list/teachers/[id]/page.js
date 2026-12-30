@@ -31,6 +31,16 @@ const SingleTeacherPage = async ({ params }) => {
     return notFound();
   }
 
+  const resultStats = await prisma.result.aggregate({
+    where: {
+      OR: [
+        { exam: { lesson: { teacherId: teacher.id } } },
+        { assignment: { lesson: { teacherId: teacher.id } } },
+      ],
+    },
+    _avg: { score: true },
+  });
+
   const formattedBirthday = new Intl.DateTimeFormat("en-US", {
     month: "long",
     day: "numeric",
@@ -197,7 +207,7 @@ const SingleTeacherPage = async ({ params }) => {
             </Link>
           </div>
         </div>
-        <Performance />
+        <Performance score={resultStats._avg.score} />
         <Announcements />
       </div>
     </div>
