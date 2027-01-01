@@ -7,8 +7,9 @@ import { UserButton, useUser } from "@clerk/nextjs";
 import Searchbar from "./ui/searchbar";
 import { FaRocketchat } from "react-icons/fa";
 import { TfiAnnouncement } from "react-icons/tfi";
+import { Menu as MenuIcon } from "lucide-react";
 
-const Navbar = ({ announcementCount = 0 }) => {
+const Navbar = ({ announcementCount = 0, onMenuClick }) => {
   const [navSearch, setNavSearch] = useState("");
   const router = useRouter();
   const pathname = usePathname();
@@ -35,10 +36,20 @@ const Navbar = ({ announcementCount = 0 }) => {
   };
 
   return (
-    <div className="flex justify-between items-center px-6 py-3 border-b border-gray-200">
+    <div className="flex justify-between items-center gap-3 px-3 md:px-6 py-3 border-b border-gray-200 bg-white">
+      {/* Mobile / Tablet Hamburger Button */}
+      <button
+        type="button"
+        onClick={onMenuClick}
+        aria-label="Open navigation menu"
+        className="lg:hidden flex items-center justify-center w-10 h-10 rounded-lg bg-red-100 text-gray-800 hover:bg-red-200 cursor-pointer shrink-0 transition-colors"
+      >
+        <MenuIcon className="w-5 h-5" />
+      </button>
+
       {/* Left: Search Bar */}
       <div
-        className="hidden md:block lg:block"
+        className="hidden md:block lg:block flex-1 max-w-sm"
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             handleNavSearchSubmit(e);
@@ -53,8 +64,8 @@ const Navbar = ({ announcementCount = 0 }) => {
       </div>
 
       {/* Right: Icons and User Profile */}
-      <div className="flex items-center gap-4 w-full justify-end">
-        <div className="flex items-center gap-4 text-gray-600 text-lg">
+      <div className="flex items-center gap-3 md:gap-4 w-full justify-end">
+        <div className="flex items-center gap-3 md:gap-4 text-gray-600 text-lg">
           <Link
             href="/list/messages"
             title="Messages"
@@ -78,12 +89,12 @@ const Navbar = ({ announcementCount = 0 }) => {
           </Link>
         </div>
 
-        <div className="flex items-center gap-3 pl-3 border-l border-gray-200">
+        <div className="flex items-center gap-2 md:gap-3 pl-2 md:pl-3 border-l border-gray-200">
           <div className="flex flex-col text-right">
-            <span className="text-sm font-semibold text-gray-800">
+            <span className="text-xs md:text-sm font-semibold text-gray-800 leading-tight">
               {isLoaded ? displayName : "..."}
             </span>
-            <span className="text-xs text-gray-500">
+            <span className="text-[11px] md:text-xs text-gray-500">
               {isLoaded ? displayRole : ""}
             </span>
           </div>

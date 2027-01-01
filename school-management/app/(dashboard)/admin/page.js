@@ -29,7 +29,7 @@ export default async function Page() {
     announcements,
     attendanceRecords,
     financeRecords,
-  ] = await prisma.$transaction([
+  ] = await Promise.all([
     prisma.student.count(),
     prisma.parent.count(),
     prisma.teacher.count(),
